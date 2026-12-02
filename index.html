@@ -115,8 +115,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .uitleg p{margin:0}
 .det .uitleg{margin:8px 0}
 kbd{font:inherit;font-size:.78rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--soft)}
-.sessbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin:14px 0 6px}
-.sessbar b{color:var(--ink)}
+details.sess{margin:10px 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.9rem}
+details.sess summary{list-style:none;display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;color:var(--muted)}
+details.sess summary::-webkit-details-marker{display:none}
+details.sess summary b{color:var(--ink)}
+details.sess summary::after{content:"";margin-left:auto;flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+details.sess[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+details.sess .sessbody{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 14px 12px;color:var(--muted)}
+details.sess .sessbody .spacer{flex:1}
+.nextrow{scroll-margin-bottom:24px}
 /* overzicht */
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .filters select,.filters input[type=search]{font:inherit;font-size:.92rem;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
@@ -144,6 +151,12 @@ dialog.zoom{max-width:96vw;width:auto;padding:10px;background:#fff}
 dialog.zoom img{max-width:92vw;max-height:88vh;display:block}
 .warnbanner{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:.92rem}
 ul.plain{padding-left:20px;margin:6px 0}
+@media (max-width:520px){                          /* smalle schermen: kop compact (alleen tabs), meer ruimte voor de vraag */
+  header h1{display:none}
+  header .in{padding:8px 16px}
+  nav{margin-left:0;width:100%}
+  nav button{flex:1;padding:8px 6px}
+}
 @media (max-width:600px){
   html{font-size:16px}
   .opts.grid{grid-template-columns:1fr 1fr}
@@ -310,7 +323,13 @@ function nextQ(){
   S.cur = {id, order, picked:null, before:statusOf(id)};
   S.served.push(S.cur.before !== "new"); if(S.served.length > 10) S.served.shift();
   render();
-  window.scrollTo({top:0});
+  scrollToQuestion();
+}
+function scrollToQuestion(){                      // nieuwe vraag: meteen onder de kop beginnen (sessieblokje is dichtgeklapt)
+  const kaart = document.querySelector(".card"), kop = document.querySelector("header");
+  if(!kaart || (S && S.sessOpen)) return window.scrollTo({top:0});
+  const y = kaart.getBoundingClientRect().top + window.scrollY - (kop ? kop.getBoundingClientRect().height : 0) - 8;
+  window.scrollTo({top: Math.max(0, y)});
 }
 function answer(pos){
   const cur = S.cur; if(!cur || cur.picked !== null) return;
@@ -323,6 +342,12 @@ function answer(pos){
   S.last.push(cur.id); if(S.last.length > 3) S.last.shift();
   S.dueAt[cur.id] = S.asked + between(!ok ? GAP_WRONG : (cur.before === "new" ? GAP_FIRST_RIGHT : GAP_NEXT_RIGHT));
   render();
+  scrollToNext();
+}
+function scrollToNext(){                          // na een antwoord: zo ver naar beneden dat "Volgende" in beeld is
+  const rij = document.getElementById("nextrow"); if(!rij) return;
+  const rustig = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  rij.scrollIntoView({block:"nearest", behavior: rustig ? "auto" : "smooth"});
 }
 
 /* ============ weergave: oefenen ============ */
@@ -384,13 +409,10 @@ function viewStart(){
 }
 function sessBar(){
   const c = counts(S.ids);
-  return `<div class="sessbar">
-    <span>Sessie: <b>${S.asked}</b> beantwoord · <b>${S.correct}</b> goed (${pct(S.correct, S.asked)}%)</span>
-    <span>${esc(S.label)}: ${c.mastered}/${S.ids.length} beheerst · ${c.learning} oefenen · ${c.new} nieuw</span>
-    <span class="spacer"></span><button class="btn" data-a="stop">Stop</button></div>`;
-}
-function imgFig(src, credit){
-  return `<figure class="qimg"><img src="${esc(src)}" alt="Afbeelding bij de vraag" data-a="zoom" data-src="${esc(src)}">${credit ? `<figcaption>Bron: ${esc(credit)} · klik om te vergroten</figcaption>` : ""}</figure>`;
+  return `<details class="sess" ${S.sessOpen ? "open" : ""}>
+    <summary><span>Sessie · <b>${S.asked}</b> beantwoord · <b>${S.correct}</b> goed (${pct(S.correct, S.asked)}%)</span></summary>
+    <div class="sessbody"><span>${esc(S.label)}: ${c.mastered}/${S.ids.length} beheerst · ${c.learning} oefenen · ${c.new} nieuw</span>
+      <span class="spacer"></span><button class="btn" data-a="stop">Stop</button></div></details>`;
 }
 function viewVraag(){
   const cur = S.cur, q = BY[cur.id], answered = cur.picked !== null;
@@ -410,7 +432,7 @@ function viewVraag(){
   const credit = hasImgOpts ? (q.o.find(o => o.c) || {}).c : "";
   let fb = "";
   if(answered){
-    const x = store.stats[q.id], correctO = q.o.find(o => o.i === q.a);
+    const x = store.stats[q.id];
     if(cur.ok){
       const st = statusOf(q.id);
       const sub = st === "mastered" ? "Deze vraag is nu beheerst (2× achter elkaar goed)."
@@ -418,7 +440,7 @@ function viewVraag(){
         : `Reeks: ${x.s}/${MASTER} – nog ${MASTER - x.s}× goed om hem te beheersen.`;
       fb = `<div class="fb ok"><b>✓ Richtig!</b><div class="sub">${sub}</div></div>`;
     } else {
-      fb = `<div class="fb bad"><b>✗ Falsch.</b> Juist: <b>${esc(correctO.t)}</b>
+      fb = `<div class="fb bad"><b>✗ Falsch.</b>
         <div class="sub">Deze vraag komt straks terug, tussen andere vragen door. Pas na ${MASTER}× achter elkaar goed is hij beheerst.</div></div>`;
     }
   }
@@ -431,7 +453,7 @@ function viewVraag(){
     <div class="opts ${hasImgOpts ? "grid" : ""}">${opts}</div>
     ${credit ? `<div class="hint">Bron afbeeldingen: ${esc(credit)}</div>` : ""}
     ${fb}${answered && q.x ? `<div class="uitleg"><b>Uitleg</b><p lang="de">${esc(q.x)}</p></div>` : ""}
-    ${answered ? `<div class="row" style="margin-top:14px"><button class="btn primary big" data-a="next" id="nextbtn">Volgende →</button><span class="muted small"><kbd>Enter</kbd> of <kbd>→</kbd></span></div>`
+    ${answered ? `<div class="row nextrow" id="nextrow" style="margin-top:14px"><button class="btn primary big" data-a="next" id="nextbtn">Volgende →</button><span class="muted small"><kbd>Enter</kbd> of <kbd>→</kbd></span></div>`
       : `<div class="hint">Antwoord met de muis of toets <kbd>1</kbd>–<kbd>4</kbd></div>`}
   </div>`;
 }
@@ -714,6 +736,7 @@ document.addEventListener("change", e => {
   else if(t.name === "order"){ store.prefs.random = t.value === "random"; save(); }
   else if(t.name === "repeats"){ store.prefs.repeats = t.value; save(); }
 });
+document.addEventListener("toggle", e => { if(S && e.target.classList && e.target.classList.contains("sess")) S.sessOpen = e.target.open; }, true);
 document.addEventListener("input", e => { if(e.target.id === "fq"){ F.q = e.target.value; paintTable(); } });
 document.addEventListener("keydown", e => {
   if(e.metaKey || e.ctrlKey || e.altKey) return;

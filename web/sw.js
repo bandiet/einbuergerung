@@ -1,5 +1,5 @@
 // Maakt de quiz offline bruikbaar. De versie hieronder verandert vanzelf bij elke nieuwe bouw.
-const CACHE = "einbuerg-5a7c26ea16";
+const CACHE = "einbuerg-e035a08101";
 const BESTANDEN = [
  "./",
  "apple-touch-icon.png",
