@@ -3,6 +3,7 @@
 Practice quiz for the German naturalisation test (Baden-Württemberg, 310 questions): hardest questions first,
 mistakes come back spread out between new questions until they are answered correctly twice in a row.
 Live at https://einbuergerung-trainer.arnebenoist.workers.dev (installable on the iPhone home screen, works offline).
+GitHub: `bandiet/einbuergerung` (private). Every push to `main` deploys the Cloudflare Worker `einbuergerung-trainer`.
 
 ## Layout
 
