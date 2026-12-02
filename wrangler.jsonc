@@ -1,0 +1,11 @@
+// Cloudflare Workers: this project is a static site. Everything in ./web goes online as-is
+// (built by `python3 bouw_web.py`); there is no server code.
+// "name" must match the Worker's name in the Cloudflare dashboard, so the URL (and with it the
+// progress stored in the browser) stays the same after every update.
+{
+  "name": "einbuergerung-trainer",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./web"
+  }
+}

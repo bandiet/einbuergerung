@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einbürgerungstest Trainer</title>
+<meta name="description" content="Oefenquiz voor de Einbürgerungstest (Baden-Württemberg), met de moeilijkste vragen eerst.">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171b" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Einbürgerung">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --ink:#1b1f24; --muted:#5b6571; --line:#d6dae0; --soft:#eef0f3;
+  --accent:#1f5fbf; --accent-ink:#ffffff;
+  --ok:#17692f; --okbg:#e0f4e6; --okline:#7cc590;
+  --bad:#a3231b; --badbg:#fde6e3; --badline:#e59a93;
+  --warn:#8a5a00; --warnbg:#fff1cf; --blue:#1d4f9c; --bluebg:#e3edfb;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --card:#1d2127; --ink:#eceff3; --muted:#9aa4b0; --line:#343b45; --soft:#262b33;
+    --accent:#6ea3ee; --accent-ink:#0d1520;
+    --ok:#7fd69a; --okbg:#16301f; --okline:#2f6a43;
+    --bad:#f19a92; --badbg:#3a1c19; --badline:#7d3a34;
+    --warn:#f1c36a; --warnbg:#3a2d10; --blue:#9bbcf2; --bluebg:#1b2a44;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --card:#1d2127; --ink:#eceff3; --muted:#9aa4b0; --line:#343b45; --soft:#262b33;
+  --accent:#6ea3ee; --accent-ink:#0d1520;
+  --ok:#7fd69a; --okbg:#16301f; --okline:#2f6a43;
+  --bad:#f19a92; --badbg:#3a1c19; --badline:#7d3a34;
+  --warn:#f1c36a; --warnbg:#3a2d10; --blue:#9bbcf2; --bluebg:#1b2a44;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1rem;line-height:1.45}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 48px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font-size:1.05rem;margin:0;font-weight:700}
+nav{display:flex;gap:4px;margin-left:auto}
+nav button{font:inherit;border:1px solid transparent;background:none;color:var(--muted);padding:7px 14px;border-radius:8px;cursor:pointer}
+nav button[aria-current="page"]{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600}
+nav button:hover{color:var(--ink)}
+h2{font-size:1.25rem;margin:22px 0 10px}
+h3{font-size:1.02rem;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+button.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:9px;cursor:pointer}
+button.btn:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.big{padding:13px 24px;font-size:1.05rem}
+button.danger{color:var(--bad);border-color:var(--badline)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.badge{display:inline-block;font-size:.76rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--muted);white-space:nowrap}
+.b-new{}
+.b-learning{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.b-once{background:var(--bluebg);color:var(--blue);border-color:transparent}
+.b-mastered{background:var(--okbg);color:var(--ok);border-color:transparent}
+.d4{background:var(--badbg);color:var(--bad);border-color:transparent}
+.d3{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.d2{background:var(--bluebg);color:var(--blue);border-color:transparent}
+.d1{}
+/* voortgangsbalk */
+.bar{display:flex;height:12px;border-radius:7px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.bar i{display:block;height:100%}
+.seg-mastered{background:#2e9a4f}.seg-once{background:#4a86d8}.seg-learning{background:#e0a21b}.seg-new{background:transparent}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:.86rem;color:var(--muted)}
+.legend b{color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* tegels */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tile:hover{border-color:var(--accent)}
+.tile .n{font-size:1.7rem;font-weight:700;line-height:1.1}
+.tile .l{font-size:.84rem;color:var(--muted)}
+/* pool-keuze */
+.pools{display:grid;gap:8px;margin:12px 0}
+.pool{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--card)}
+.pool:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.pool input{margin-top:4px;accent-color:var(--accent)}
+.pool b{display:block}
+/* vraag */
+.qhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.qtext{font-size:1.28rem;font-weight:650;line-height:1.35;margin:4px 0 14px}
+.qimg{margin:6px 0 14px}
+.qimg img{display:block;max-width:100%;max-height:420px;margin:0 auto;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in}
+.qimg figcaption{font-size:.78rem;color:var(--muted);text-align:center;margin-top:4px}
+.opts{display:grid;gap:10px}
+.opts.grid{grid-template-columns:repeat(2,1fr)}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;font-size:1.06rem;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:11px;padding:13px 14px;cursor:pointer;width:100%}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--soft)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:7px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:.92rem}
+.opt .t{flex:1;padding-top:2px}
+.opt img{display:block;max-width:100%;max-height:150px;margin:8px auto 0;background:#fff;border-radius:6px}
+.opt.imgopt{flex-direction:column;align-items:stretch}
+.opt.imgopt .top{display:flex;gap:10px;align-items:center}
+.opt:disabled{cursor:default;color:var(--ink);opacity:1}
+.opt.right{border-color:var(--okline);background:var(--okbg)}
+.opt.right .k{background:var(--ok);color:var(--okbg);border-color:var(--ok)}
+.opt.wrong{border-color:var(--badline);background:var(--badbg)}
+.opt.wrong .k{background:var(--bad);color:var(--badbg);border-color:var(--bad)}
+.opt.dim{opacity:.6}
+.fb{margin-top:16px;padding:12px 14px;border-radius:10px;font-size:1rem}
+.fb.ok{background:var(--okbg);color:var(--ok);border:1px solid var(--okline)}
+.fb.bad{background:var(--badbg);color:var(--bad);border:1px solid var(--badline)}
+.fb b{font-size:1.08rem}
+.fb .sub{color:var(--ink);opacity:.85;margin-top:3px;font-size:.93rem}
+.hint{font-size:.82rem;color:var(--muted);margin-top:10px}
+.uitleg{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-size:.97rem}
+.uitleg b{display:block;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
+.uitleg p{margin:0}
+.det .uitleg{margin:8px 0}
+kbd{font:inherit;font-size:.78rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--soft)}
+.sessbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin:14px 0 6px}
+.sessbar b{color:var(--ink)}
+/* overzicht */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.filters select,.filters input[type=search]{font:inherit;font-size:.92rem;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.filters input[type=search]{flex:1;min-width:150px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.76rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);background:var(--soft);position:sticky;top:0}
+tr.q{cursor:pointer}
+tr.q:hover td{background:var(--soft)}
+td.num{white-space:nowrap;color:var(--muted)}
+td.cnt{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.cnt.g{color:var(--ok);font-weight:700}td.cnt.f{color:var(--bad);font-weight:700}
+td.vr{min-width:220px}
+tr.det td{background:var(--soft);cursor:default}
+.det ol{margin:6px 0 4px;padding-left:22px}
+.det li.c{color:var(--ok);font-weight:700}
+.det img{max-height:130px;border-radius:6px;background:#fff;margin:4px 6px 4px 0;border:1px solid var(--line)}
+.hist span{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:2px}
+.hist .h1{background:#2e9a4f}.hist .h0{background:#d1453b}
+.selbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:20px;max-width:520px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog.zoom{max-width:96vw;width:auto;padding:10px;background:#fff}
+dialog.zoom img{max-width:92vw;max-height:88vh;display:block}
+.warnbanner{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:.92rem}
+ul.plain{padding-left:20px;margin:6px 0}
+@media (max-width:600px){
+  html{font-size:16px}
+  .opts.grid{grid-template-columns:1fr 1fr}
+  .qtext{font-size:1.16rem}
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Einbürgerungstest Trainer</h1>
+  <nav aria-label="Hoofdmenu">
+    <button data-a="tab" data-tab="oefen">Oefenen</button>
+    <button data-a="tab" data-tab="overzicht">Overzicht</button>
+    <button data-a="tab" data-tab="instel">Instellingen</button>
+  </nav>
+</div></header>
+<div class="wrap"><main id="view"></main></div>
+<dialog id="dlg"></dialog>
+<dialog id="zoom" class="zoom"><img alt=""></dialog>
+
+<script src="data.js"></script>
+<script>
+"use strict";
+/* ============ data & opslag ============ */
+const Q = window.QUIZ_DATA;
+const BY = Object.fromEntries(Q.map(q => [q.id, q]));
+const KEY = "einbuerg-bw-quiz-v1";
+const MASTER = 2;                       // aantal keer achter elkaar goed om "beheerst" te zijn
+const NIV = {4:"Zeer moeilijk", 3:"Moeilijk", 2:"Gemiddeld", 1:"Makkelijk"};
+const STAT = {
+  new:{t:"Nieuw", long:"Nog niet beantwoord"},
+  learning:{t:"Oefenen", long:"Fout gehad – nog niet 2× achter elkaar goed"},
+  once:{t:"1× goed", long:"1× goed beantwoord – nog bevestigen"},
+  mastered:{t:"Beheerst", long:"2× achter elkaar goed"}
+};
+let storageOK = true;
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const s = JSON.parse(raw); if(s && s.stats) return Object.assign({prefs:{},sel:[]}, s); }
+  }catch(e){ storageOK = false; }
+  return {stats:{}, prefs:{pool:"hard", shuffle:true, random:true, repeats:"normaal"}, sel:[]};
+}
+let store = loadStore();
+store.prefs = Object.assign({pool:"hard", shuffle:true, random:true, repeats:"normaal"}, store.prefs);
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(store)); }
+  catch(e){ storageOK = false; }
+}
+function statusOf(id){
+  const x = store.stats[id];
+  if(!x || x.c + x.w === 0) return "new";
+  if(x.s >= MASTER) return "mastered";
+  if(x.w > 0) return "learning";
+  return "once";
+}
+function record(id, ok){
+  const x = store.stats[id] || (store.stats[id] = {c:0, w:0, s:0, h:""});
+  if(ok){ x.c++; x.s++; } else { x.w++; x.s = 0; }
+  x.t = Date.now();
+  x.h = ((x.h||"") + (ok ? "1" : "0")).slice(-10);
+  save();
+}
+function counts(ids){
+  const c = {new:0, learning:0, once:0, mastered:0};
+  ids.forEach(id => c[statusOf(id)]++);
+  return c;
+}
+
+/* ============ helpers ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+function noShuffle(q){ return q.o.some(o => o.img) || q.o.every(o => /^(Bild )?\d$/.test(o.t.trim())); }
+function badge(cls, text, title){ return `<span class="badge ${cls}"${title ? ` title="${esc(title)}"` : ""}>${esc(text)}</span>`; }
+const statBadge = id => { const s = statusOf(id); return badge("b-" + s, STAT[s].t, STAT[s].long); };
+const nivBadge = q => badge("d" + q.d, NIV[q.d]);
+function bar(c, total){
+  return `<div class="bar" role="img" aria-label="${c.mastered} beheerst, ${c.once} 1× goed, ${c.learning} nog oefenen, ${c.new} nieuw">
+    <i class="seg-mastered" style="width:${100*c.mastered/total}%"></i><i class="seg-once" style="width:${100*c.once/total}%"></i><i class="seg-learning" style="width:${100*c.learning/total}%"></i></div>`;
+}
+function legend(c){
+  return `<div class="legend">
+    <span><i class="dot seg-mastered"></i><b>${c.mastered}</b> beheerst</span>
+    <span><i class="dot seg-once"></i><b>${c.once}</b> 1× goed</span>
+    <span><i class="dot seg-learning"></i><b>${c.learning}</b> nog oefenen</span>
+    <span><i class="dot" style="background:var(--line)"></i><b>${c.new}</b> nieuw</span></div>`;
+}
+
+/* ============ pools ============ */
+const POOLS = {
+  hard:    {t:"Moeilijkste vragen", d:"Niveau ‘moeilijk’ en ‘zeer moeilijk’: feiten die je als Nederlander niet zomaar weet.", ids:() => Q.filter(q => q.d >= 3).map(q => q.id)},
+  hardmid: {t:"Moeilijk + gemiddeld", d:"Alles behalve de makkelijke vragen.", ids:() => Q.filter(q => q.d >= 2).map(q => q.id)},
+  all:     {t:"Alle 310 vragen", d:"Alles, de moeilijkste eerst, de makkelijke als laatste.", ids:() => Q.map(q => q.id)},
+  mistakes:{t:"Alleen mijn fouten", d:"Vragen die je ooit fout had en nog niet 2× achter elkaar goed hebt.", ids:() => Q.filter(q => statusOf(q.id) === "learning").map(q => q.id)},
+  sel:     {t:"Mijn eigen selectie", d:"De vragen die je in het Overzicht hebt aangevinkt.", ids:() => store.sel.filter(id => BY[id])}
+};
+
+/* ============ sessie ============ */
+let S = null;
+let tab = "oefen";
+
+function startSession(ids, mode, label){
+  S = {ids, mode, label, asked:0, correct:0, wrong:[], dueAt:{}, last:[], served:[], cur:null, done:false, queue: mode === "once" ? shuffle(ids) : null, reviewAll:false, random: !!store.prefs.random, cap: REPEAT_CAP[store.prefs.repeats] ?? 4};
+  nextQ();
+}
+/* Spreiding van herhalingen. Een fout beantwoorde vraag komt pas na 8-12 andere vragen terug, een vraag die je daarna
+   goed had na 18-28, een eerste keer goed na 25-40. Zolang er nog nieuwe vragen zijn is hooguit 4 van de laatste 10
+   vragen een herhaling (instelbaar), zodat fouten tussen nieuwe vragen door komen en niet als blok. */
+const GAP_WRONG = [8, 12], GAP_NEXT_RIGHT = [18, 28], GAP_FIRST_RIGHT = [25, 40];
+const REPEAT_CAP = {weinig:2, normaal:4, veel:6};   // hooguit zoveel herhalingen onder de laatste 10 vragen (zolang er nieuwe zijn)
+const between = ([lo, hi]) => lo + Math.floor(Math.random() * (hi - lo + 1));
+function pickLearning(arr){                       // de vraag die het langst op zijn herhaling wacht (bij gelijke stand willekeurig)
+  const wacht = id => S.dueAt[id] ?? 0;           // vragen uit een eerdere sessie hebben nog geen afspraak
+  const oud = shuffle(arr).sort((x, y) => wacht(x) - wacht(y));
+  return rnd(oud.slice(0, 3));
+}
+function pickNew(arr){
+  if(S.random) return rnd(arr);                   // willekeurige volgorde
+  const md = Math.max(...arr.map(id => BY[id].d)); // moeilijkste niveau eerst
+  return rnd(arr.filter(id => BY[id].d === md));
+}
+function pickNext(){
+  if(S.mode === "once") return S.queue.length ? S.queue.shift() : null;
+  let c = S.ids.filter(id => !S.last.includes(id));
+  if(!c.length) c = S.ids.slice();
+  const allOpen = S.ids.filter(id => statusOf(id) !== "mastered");
+  const old = Date.now() - 2*864e5;
+  const rev = c.filter(id => statusOf(id) === "mastered" && (store.stats[id].t||0) < old);
+  if(!allOpen.length){                                                // alles beheerst
+    if(!S.reviewAll) return null;
+    return rev.length ? rnd(rev) : rnd(c);
+  }
+  const open = c.filter(id => statusOf(id) !== "mastered");
+  if(!open.length){                                                   // alleen de laatste vragen over: toch weer aan bod
+    const other = allOpen.filter(id => id !== S.last[S.last.length - 1]);
+    return rnd(other.length ? other : allOpen);
+  }
+  const due = open.filter(id => (S.dueAt[id] ?? -1) <= S.asked);
+  const list = due.length ? due : open;
+  const by = {new:[], learning:[], once:[]};
+  list.forEach(id => by[statusOf(id)].push(id));
+  const newLeft = by.new.length > 0;
+  const herhalingen = S.served.filter(Boolean).length;                // herhalingen onder de laatste 10 vragen
+  const vol = newLeft && herhalingen >= S.cap;
+  if(rev.length && !vol && Math.random() < 0.04) return rnd(rev);     // af en toe een beheerste vraag herhalen
+  if(!vol){
+    if(by.learning.length && Math.random() < (newLeft ? .5 : 1)) return pickLearning(by.learning);
+    if(by.once.length && Math.random() < (newLeft ? .3 : 1)) return rnd(by.once);
+  }
+  if(newLeft) return pickNew(by.new);
+  if(by.learning.length) return pickLearning(by.learning);
+  if(by.once.length) return rnd(by.once);
+  return rnd(list);
+}
+function nextQ(){
+  const id = pickNext();
+  if(!id){ S.cur = null; S.done = true; render(); return; }
+  const q = BY[id];
+  let order = q.o.map((_, i) => i);
+  if(store.prefs.shuffle && !noShuffle(q)) order = shuffle(order);
+  S.cur = {id, order, picked:null, before:statusOf(id)};
+  S.served.push(S.cur.before !== "new"); if(S.served.length > 10) S.served.shift();
+  render();
+  window.scrollTo({top:0});
+}
+function answer(pos){
+  const cur = S.cur; if(!cur || cur.picked !== null) return;
+  const q = BY[cur.id];
+  cur.picked = pos;
+  const ok = q.o[cur.order[pos]].i === q.a;
+  cur.ok = ok;
+  record(cur.id, ok);
+  S.asked++; if(ok) S.correct++; else S.wrong.push(cur.id);
+  S.last.push(cur.id); if(S.last.length > 3) S.last.shift();
+  S.dueAt[cur.id] = S.asked + between(!ok ? GAP_WRONG : (cur.before === "new" ? GAP_FIRST_RIGHT : GAP_NEXT_RIGHT));
+  render();
+}
+
+/* ============ weergave: oefenen ============ */
+function viewOefen(){
+  if(!S) return viewStart();
+  if(S.done) return viewKlaar();
+  return viewVraag();
+}
+function viewStart(){
+  const all = Q.map(q => q.id), c = counts(all);
+  const answered = all.reduce((n, id) => n + (store.stats[id] ? store.stats[id].c + store.stats[id].w : 0), 0);
+  const good = all.reduce((n, id) => n + (store.stats[id] ? store.stats[id].c : 0), 0);
+  let cur = store.prefs.pool in POOLS ? store.prefs.pool : "hard";
+  if(!POOLS[cur].ids().length) cur = "hard";
+  const pools = Object.entries(POOLS).map(([k, p]) => {
+    const ids = p.ids(), pc = counts(ids);
+    const empty = !ids.length;
+    return `<label class="pool" ${empty ? 'style="opacity:.55"' : ""}>
+      <input type="radio" name="pool" value="${k}" ${k === cur ? "checked" : ""} ${empty ? "disabled" : ""}>
+      <span><b>${p.t} <span class="muted small">(${ids.length})</span></b>
+      <span class="muted small">${p.d}${ids.length ? ` — nieuw ${pc.new} · oefenen ${pc.learning} · 1× goed ${pc.once} · beheerst ${pc.mastered}` : (k === "sel" ? " Nog niets geselecteerd." : " Nog geen fouten, goed bezig!")}</span></span></label>`;
+  }).join("");
+  return `
+  <h2>Oefenen</h2>
+  <div class="card">
+    <div class="row"><b>Jouw voortgang</b><span class="spacer"></span><span class="muted small">${answered} antwoorden · ${pct(good, answered)}% goed</span></div>
+    <div style="margin-top:10px">${bar(c, Q.length)}${legend(c)}</div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Welke vragen wil je oefenen?</h3>
+    <div class="pools">${pools}</div>
+    <h3>In welke volgorde?</h3>
+    <div class="pools">
+      <label class="pool"><input type="radio" name="order" value="random" ${store.prefs.random ? "checked" : ""}><span><b>Willekeurig</b>
+        <span class="muted small">Nieuwe vragen komen elke keer in een andere volgorde, dus je begint niet steeds met dezelfde vragen.</span></span></label>
+      <label class="pool"><input type="radio" name="order" value="hardest" ${store.prefs.random ? "" : "checked"}><span><b>Moeilijkste eerst</b>
+        <span class="muted small">Eerst de ‘zeer moeilijke’ vragen, dan de ‘moeilijke’, enzovoort.</span></span></label>
+    </div>
+    <h3>Hoe vaak komen fouten terug?</h3>
+    <div class="pools">
+      ${[["weinig","Weinig","Hooguit 2 van de laatste 10 vragen is een herhaling. Veel nieuwe vragen; fouten komen langzamer terug."],
+         ["normaal","Normaal","Hooguit 4 van de laatste 10 vragen is een herhaling."],
+         ["veel","Veel","Hooguit 6 van de laatste 10 vragen is een herhaling. Fouten komen sneller terug; nieuwe vragen duren langer."]]
+        .map(([k, t, d]) => `<label class="pool"><input type="radio" name="repeats" value="${k}" ${store.prefs.repeats === k ? "checked" : ""}><span><b>${t}</b><span class="muted small">${d}</span></span></label>`).join("")}
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn primary big" data-a="start">Start met oefenen</button>
+    <span class="muted small">Gaat door tot je op ‘Stop’ drukt.</span></div>
+  </div>
+  <div class="card small muted">
+    <b style="color:var(--ink)">Zo kiest het programma de volgende vraag</b>
+    <ul class="plain">
+      <li>Nieuwe vragen komen in willekeurige volgorde, of met de moeilijkste eerst. Dat kies je hierboven.</li>
+      <li>Een vraag die je fout hebt komt na ongeveer 8 tot 12 andere vragen terug, tussen de nieuwe vragen door, en blijft terugkomen (met steeds meer ruimte ertussen) tot je hem <b>${MASTER}× achter elkaar goed</b> hebt. Fout in een latere ronde? Dan begint zijn reeks opnieuw.</li>
+      <li>Zolang er nog nieuwe vragen zijn, is maar een deel van de vragen een herhaling. Hoeveel dat is kies je hierboven.</li>
+      <li>Vragen die je één keer goed had komen later nog een keer ter bevestiging. Beheerste vragen duiken af en toe op ter herhaling.</li>
+      <li>Antwoordvolgorde wordt geschud, zodat je niet de positie onthoudt maar het antwoord (uit te zetten bij Instellingen).</li>
+    </ul>
+  </div>`;
+}
+function sessBar(){
+  const c = counts(S.ids);
+  return `<div class="sessbar">
+    <span>Sessie: <b>${S.asked}</b> beantwoord · <b>${S.correct}</b> goed (${pct(S.correct, S.asked)}%)</span>
+    <span>${esc(S.label)}: ${c.mastered}/${S.ids.length} beheerst · ${c.learning} oefenen · ${c.new} nieuw</span>
+    <span class="spacer"></span><button class="btn" data-a="stop">Stop</button></div>`;
+}
+function imgFig(src, credit){
+  return `<figure class="qimg"><img src="${esc(src)}" alt="Afbeelding bij de vraag" data-a="zoom" data-src="${esc(src)}">${credit ? `<figcaption>Bron: ${esc(credit)} · klik om te vergroten</figcaption>` : ""}</figure>`;
+}
+function viewVraag(){
+  const cur = S.cur, q = BY[cur.id], answered = cur.picked !== null;
+  const hasImgOpts = q.o.some(o => o.img);
+  const imgs = q.qi.map(i => imgFig(i.p, i.c)).join("");
+  const opts = cur.order.map((oi, pos) => {
+    const o = q.o[oi];
+    let cls = "opt" + (hasImgOpts ? " imgopt" : "");
+    if(answered){
+      if(o.i === q.a) cls += " right"; else if(pos === cur.picked) cls += " wrong"; else cls += " dim";
+    }
+    const inner = hasImgOpts
+      ? `<span class="top"><span class="k">${pos+1}</span><span class="t">${esc(o.t)}</span></span><img src="${esc(o.img)}" alt="${esc(o.t)}">`
+      : `<span class="k">${pos+1}</span><span class="t">${esc(o.t)}</span>`;
+    return `<button class="${cls}" data-a="ans" data-pos="${pos}" ${answered ? "disabled" : ""}>${inner}</button>`;
+  }).join("");
+  const credit = hasImgOpts ? (q.o.find(o => o.c) || {}).c : "";
+  let fb = "";
+  if(answered){
+    const x = store.stats[q.id], correctO = q.o.find(o => o.i === q.a);
+    if(cur.ok){
+      const st = statusOf(q.id);
+      const sub = st === "mastered" ? "Deze vraag is nu beheerst (2× achter elkaar goed)."
+        : cur.before === "new" ? "Voor het eerst goed – hij komt later nog één keer terug ter bevestiging."
+        : `Reeks: ${x.s}/${MASTER} – nog ${MASTER - x.s}× goed om hem te beheersen.`;
+      fb = `<div class="fb ok"><b>✓ Richtig!</b><div class="sub">${sub}</div></div>`;
+    } else {
+      fb = `<div class="fb bad"><b>✗ Falsch.</b> Juist: <b>${esc(correctO.t)}</b>
+        <div class="sub">Deze vraag komt straks terug, tussen andere vragen door. Pas na ${MASTER}× achter elkaar goed is hij beheerst.</div></div>`;
+    }
+  }
+  return `
+  ${sessBar()}
+  <div class="card">
+    <div class="qhead">${badge("", q.id.toUpperCase())}${nivBadge(q)}${badge("", q.th)}<span class="spacer"></span>${statBadge(q.id)}</div>
+    <div class="qtext">${esc(q.q)}</div>
+    ${imgs}
+    <div class="opts ${hasImgOpts ? "grid" : ""}">${opts}</div>
+    ${credit ? `<div class="hint">Bron afbeeldingen: ${esc(credit)}</div>` : ""}
+    ${fb}${answered && q.x ? `<div class="uitleg"><b>Uitleg</b><p lang="de">${esc(q.x)}</p></div>` : ""}
+    ${answered ? `<div class="row" style="margin-top:14px"><button class="btn primary big" data-a="next" id="nextbtn">Volgende →</button><span class="muted small"><kbd>Enter</kbd> of <kbd>→</kbd></span></div>`
+      : `<div class="hint">Antwoord met de muis of toets <kbd>1</kbd>–<kbd>4</kbd></div>`}
+  </div>`;
+}
+function viewKlaar(){
+  const wrong = [...new Set(S.wrong)];
+  const allMastered = S.mode === "smart" && S.ids.every(id => statusOf(id) === "mastered");
+  const rows = wrong.map(id => { const q = BY[id], a = q.o.find(o => o.i === q.a);
+    return `<li><b>${esc(q.q)}</b><br><span class="muted">→ ${esc(a.t)}</span></li>`; }).join("");
+  const nextPool = (store.prefs.pool === "hard") ? "hardmid" : (store.prefs.pool === "hardmid" ? "all" : null);
+  return `
+  <h2>${allMastered ? "Alles in deze set beheerst!" : "Sessie klaar"}</h2>
+  <div class="card">
+    <p style="margin-top:0"><b>${S.correct}</b> van <b>${S.asked}</b> goed (${pct(S.correct, S.asked)}%).</p>
+    ${allMastered ? `<p>Je hebt alle ${S.ids.length} vragen in <i>${esc(S.label)}</i> ${MASTER}× achter elkaar goed beantwoord.</p>` : ""}
+    ${wrong.length ? `<h3>Fout in deze sessie (${wrong.length})</h3><ul class="plain">${rows}</ul>` : ""}
+    <div class="row" style="margin-top:14px">
+      ${allMastered && nextPool ? `<button class="btn primary" data-a="nextpool" data-pool="${nextPool}">Verder met: ${POOLS[nextPool].t}</button>` : ""}
+      ${allMastered ? `<button class="btn" data-a="reviewall">Toch herhalen</button>` : ""}
+      <button class="btn ${allMastered ? "" : "primary"}" data-a="home">Terug naar start</button>
+    </div>
+  </div>`;
+}
+
+/* ============ weergave: overzicht ============ */
+let F = {status:"", niv:"", th:"", q:"", img:false, sort:"nr"};
+const openRows = new Set();
+function viewOverzicht(){
+  const themas = [...new Set(Q.map(q => q.th))];
+  return `
+  <h2>Overzicht</h2>
+  <div class="card" id="sumcard"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="filters">
+    <input type="search" id="fq" placeholder="Zoek in vragen en antwoorden…" value="${esc(F.q)}">
+    <select id="fstatus">
+      <option value="">Alle statussen</option>
+      ${Object.entries(STAT).map(([k, v]) => `<option value="${k}" ${F.status === k ? "selected" : ""}>${v.t} – ${v.long}</option>`).join("")}
+    </select>
+    <select id="fniv"><option value="">Alle niveaus</option><option value="34" ${F.niv === "34" ? "selected" : ""}>Moeilijk + zeer moeilijk</option>
+      ${[4,3,2,1].map(n => `<option value="${n}" ${F.niv === String(n) ? "selected" : ""}>${NIV[n]}</option>`).join("")}</select>
+    <select id="fth"><option value="">Alle thema’s</option>${themas.map(t => `<option ${F.th === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+    <label class="small"><input type="checkbox" id="fimg" ${F.img ? "checked" : ""}> met afbeelding</label>
+    <select id="fsort">${[["nr","Sorteer: nummer"],["moeilijk","Sorteer: moeilijkste eerst"],["fout","Sorteer: meeste fouten"],["goed","Sorteer: meest goed"],["recent","Sorteer: laatst geoefend"]]
+      .map(([v, t]) => `<option value="${v}" ${F.sort === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+  </div>
+  <div class="selbar">
+    <button class="btn" data-a="selvis">Alle zichtbare aanvinken</button>
+    <button class="btn" data-a="selclear">Selectie wissen</button>
+    <span class="spacer"></span>
+    <span class="muted small" id="selcount"></span>
+    <button class="btn primary" data-a="selstart" id="selstart">Oefen selectie</button>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Nr</th><th>Vraag</th><th>Niveau</th><th title="Aantal keer goed">✓</th><th title="Aantal keer fout">✗</th><th title="Huidige reeks goed (2 = beheerst)">Reeks</th><th>Status</th></tr></thead>
+    <tbody id="tbody"></tbody></table></div>
+  <p class="muted small" id="rowinfo"></p>`;
+}
+function filtered(){
+  const s = F.q.trim().toLowerCase();
+  let list = Q.filter(q => {
+    if(F.status && statusOf(q.id) !== F.status) return false;
+    if(F.niv === "34" ? q.d < 3 : (F.niv && q.d !== +F.niv)) return false;
+    if(F.th && q.th !== F.th) return false;
+    if(F.img && !(q.qi.length || q.o.some(o => o.img))) return false;
+    if(s && !(q.q + " " + q.o.map(o => o.t).join(" ") + " " + q.id).toLowerCase().includes(s)) return false;
+    return true;
+  });
+  const st = id => store.stats[id] || {c:0, w:0, s:0, t:0};
+  const sorts = {
+    nr:(a, b) => 0,
+    moeilijk:(a, b) => b.d - a.d,
+    fout:(a, b) => st(b.id).w - st(a.id).w,
+    goed:(a, b) => st(b.id).c - st(a.id).c,
+    recent:(a, b) => (st(b.id).t||0) - (st(a.id).t||0)
+  };
+  return list.sort(sorts[F.sort] || sorts.nr);
+}
+function paintSummary(){
+  const c = counts(Q.map(q => q.id));
+  const tot = Q.reduce((n, q) => { const x = store.stats[q.id]; return n + (x ? x.c + x.w : 0); }, 0);
+  const good = Q.reduce((n, q) => n + (store.stats[q.id] ? store.stats[q.id].c : 0), 0);
+  const perNiv = [4,3,2,1].map(n => {
+    const ids = Q.filter(q => q.d === n).map(q => q.id), pc = counts(ids);
+    return `<tr><td style="border:0;padding:3px 10px 3px 0">${badge("d" + n, NIV[n])}</td><td style="border:0;width:100%;padding:3px 0">${bar(pc, ids.length)}</td>
+      <td style="border:0;white-space:nowrap;padding:3px 0 3px 10px" class="small muted">${pc.mastered}/${ids.length} beheerst</td></tr>`;
+  }).join("");
+  $("#sumcard").innerHTML = `<div class="row"><b>Totaal</b><span class="spacer"></span><span class="muted small">${tot} antwoorden gegeven · ${pct(good, tot)}% goed</span></div>
+    <div style="margin:10px 0 6px">${bar(c, Q.length)}${legend(c)}</div>
+    <table style="margin-top:8px"><tbody>${perNiv}</tbody></table>`;
+  const t = (k, n, l, f) => `<button class="tile" data-a="tilefilter" data-st="${k}"><div class="n">${n}</div><div class="l">${l}</div></button>`;
+  $("#tiles").innerHTML = t("", Q.length, "alle vragen") + t("new", c.new, "nog niet beantwoord") + t("learning", c.learning, "nog oefenen (fout gehad)") + t("once", c.once, "1× goed") + t("mastered", c.mastered, "beheerst");
+}
+function paintTable(){
+  const list = filtered();
+  $("#tbody").innerHTML = list.map(q => {
+    const x = store.stats[q.id] || {c:0, w:0, s:0, h:""};
+    const hist = (x.h || "").split("").map(ch => `<span class="h${ch}"></span>`).join("");
+    let r = `<tr class="q" data-a="row" data-id="${q.id}">
+      <td><input type="checkbox" data-a="chk" data-id="${q.id}" ${store.sel.includes(q.id) ? "checked" : ""} aria-label="Selecteer ${q.id}"></td>
+      <td class="num">${q.sc === "state" ? "BW " + q.n : q.n}</td>
+      <td class="vr">${esc(q.q)}</td><td>${nivBadge(q)}</td>
+      <td class="cnt ${x.c ? "g" : ""}">${x.c}</td><td class="cnt ${x.w ? "f" : ""}">${x.w}</td>
+      <td class="cnt">${Math.min(x.s, MASTER)}/${MASTER}</td><td>${statBadge(q.id)}</td></tr>`;
+    if(openRows.has(q.id)){
+      const imgs = q.qi.map(i => `<img src="${esc(i.p)}" alt="">`).join("") + q.o.filter(o => o.img).map(o => `<img src="${esc(o.img)}" alt="">`).join("");
+      r += `<tr class="det"><td></td><td colspan="7"><b>${esc(q.q)}</b>${imgs ? `<div>${imgs}</div>` : ""}
+        <ol>${q.o.map(o => `<li class="${o.i === q.a ? "c" : ""}">${esc(o.t)}${o.i === q.a ? " ✓" : ""}</li>`).join("")}</ol>
+        ${q.x ? `<div class="uitleg"><b>Uitleg</b><p lang="de">${esc(q.x)}</p></div>` : ""}
+        <div class="small muted">${esc(q.id.toUpperCase())} · ${esc(q.th)} · laatste resultaten: <span class="hist">${hist || "–"}</span></div>
+        <div class="row" style="margin-top:8px"><button class="btn" data-a="one" data-id="${q.id}">Alleen deze oefenen</button>
+        <button class="btn danger" data-a="resetq" data-id="${q.id}">Reset voortgang van deze vraag</button></div></td></tr>`;
+    }
+    return r;
+  }).join("") || `<tr><td colspan="8" class="muted">Geen vragen gevonden met deze filters.</td></tr>`;
+  $("#rowinfo").textContent = `${list.length} van ${Q.length} vragen getoond. Klik op een rij voor het antwoord.`;
+  paintSel();
+}
+function paintSel(){
+  const n = store.sel.filter(id => BY[id]).length;
+  $("#selcount").textContent = n ? `${n} geselecteerd` : "Niets geselecteerd";
+  $("#selstart").disabled = !n;
+}
+
+/* ============ weergave: instellingen ============ */
+/* Tip om de quiz op het beginscherm te zetten: alleen in de online versie, op iPhone/iPad, buiten de app. */
+function showInstallHint(){
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const standalone = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  return !!window.__DEPLOY__ && ios && !standalone;
+}
+function viewInstel(){
+  return `
+  <h2>Instellingen & voortgang</h2>
+  ${showInstallHint() ? `<div class="card">
+    <h3 style="margin-top:0">Op je beginscherm zetten</h3>
+    <ol class="plain">
+      <li>Tik onderin Safari op de deelknop (het vierkantje met een pijl).</li>
+      <li>Kies ‘Zet op beginscherm’ en tik op ‘Voeg toe’.</li>
+      <li>Open de quiz voortaan via dat icoon, ook zonder internet. Oefen vanaf dan alleen daar: de voortgang in Safari en die van het icoon zijn gescheiden.</li>
+    </ol>
+  </div>` : ""}
+  ${storageOK ? "" : `<div class="warnbanner"><b>Let op:</b> deze browser laat geen opslag toe, dus je voortgang verdwijnt zodra je de pagina sluit. Gebruik ‘Voortgang exporteren’ om hem te bewaren.</div>`}
+  <div class="card">
+    <label class="row"><input type="checkbox" id="pshuffle" ${store.prefs.shuffle ? "checked" : ""}> Antwoordvolgorde schudden (aanbevolen: dan onthoud je het antwoord, niet de positie)</label>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Voortgang bewaren of meenemen</h3>
+    <p class="muted small">Je voortgang staat in de opslag van deze browser. Open de quiz dus steeds in dezelfde browser en op hetzelfde adres. In een privévenster of na het wissen van sitegegevens is hij weg. Met een export maak je een back-up of neem je alles mee naar een andere browser of telefoon.</p>
+    <div class="row">
+      <button class="btn" data-a="export">Voortgang exporteren</button>
+      <button class="btn" data-a="import">Voortgang importeren…</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Alles opnieuw beginnen</h3>
+    <p class="muted small">Wist alle antwoorden, tellers en je selectie.</p>
+    <button class="btn danger" data-a="resetall">Alle voortgang wissen</button>
+  </div>
+  <div class="card small muted">
+    <b style="color:var(--ink)">Over de moeilijkheidsniveaus</b>
+    <p>De niveaus zijn mijn inschatting vanuit het perspectief van een Nederlander die in Nederland is opgegroeid: kun je het antwoord afleiden uit de vraag of algemene kennis (makkelijk), of is het een Duits feitje dat je moet kennen (moeilijk)? Ze staan in <code>bouw.py</code> en kun je aanpassen.</p>
+    <p>Bron van vragen en juiste antwoorden: BAMF Gesamtfragenkatalog (Stand 07.05.2025), antwoorden gecontroleerd in het BAMF-oefencentrum. Controleer kort voor de toets of er een nieuwe catalogus is.</p>
+    <p>De uitleg bij elke vraag is een leerhulp, geschreven met ChatGPT op basis van openbare bronnen. Ze is niet van BAMF. Staat er iets anders dan in de officiële oefentoets, dan geldt de oefentoets.</p>
+  </div>`;
+}
+
+/* ============ render ============ */
+function render(){
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
+  const v = $("#view");
+  if(tab === "oefen") v.innerHTML = viewOefen();
+  else if(tab === "overzicht"){ v.innerHTML = viewOverzicht(); paintSummary(); paintTable(); }
+  else v.innerHTML = viewInstel();
+}
+function go(t){ tab = t; render(); window.scrollTo({top:0}); }
+
+/* ============ events ============ */
+function openDlg(html){ const d = $("#dlg"); d.innerHTML = html; if(!d.open) d.showModal(); }
+function exportJSON(){
+  return JSON.stringify({app:"einbuerg-bw-quiz", exported:new Date().toISOString(), store}, null, 1);
+}
+async function exportProgress(){
+  const json = exportJSON(), name = `einbuergerung-voortgang-${new Date().toISOString().slice(0,10)}.json`;
+  if(window.claude && window.claude.use){                        // in een artifact: via het downloadscherm van de viewer
+    try{
+      const dl = await window.claude.use("downloads");
+      if(dl){ await dl.save({filename:name, data:json}); return; }
+    }catch(err){ if(err && err.code === "declined") return; }
+    openDlg(`<h3 style="margin-top:0">Voortgang kopiëren</h3>
+      <p class="muted small">Downloaden lukt hier niet. Kopieer deze tekst en bewaar hem ergens (bijvoorbeeld in een notitie). Plak hem later terug via ‘Voortgang importeren’.</p>
+      <textarea id="exptext" readonly rows="8" style="width:100%;font:12px ui-monospace,Menlo,monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px">${esc(json)}</textarea>
+      <div class="row" style="margin-top:10px"><button class="btn primary" data-a="copyexp">Kopieer</button><button class="btn" data-a="dlgclose">Sluiten</button></div>`);
+    return;
+  }
+  const u = URL.createObjectURL(new Blob([json], {type:"application/json"})), l = document.createElement("a");   // lokaal bestand: gewone download
+  l.href = u; l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+function importProgress(text){
+  try{
+    const j = JSON.parse(text), s = j.store || j;
+    if(!s.stats || typeof s.stats !== "object") throw new Error("Er staat geen voortgang in deze tekst of dit bestand.");
+    store = Object.assign({prefs:{pool:"hard", shuffle:true, random:true, repeats:"normaal"}, sel:[]}, s); store.prefs = Object.assign({pool:"hard", shuffle:true, random:true, repeats:"normaal"}, store.prefs); save(); S = null;
+    openDlg(`<h3 style="margin-top:0">Voortgang geïmporteerd</h3><p>${Object.keys(store.stats).length} vragen met resultaten ingelezen.</p><button class="btn primary" data-a="dlgclose">OK</button>`);
+    if(tab === "oefen" || tab === "instel") render();
+  }catch(err){
+    openDlg(`<h3 style="margin-top:0">Importeren mislukt</h3><p>${esc(err instanceof SyntaxError ? "Dit is geen geldige voortgangstekst. Gebruik een export uit deze quiz." : err.message)}</p><button class="btn" data-a="dlgclose">OK</button>`);
+  }
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-a]"); if(!el) return;
+  const a = el.dataset.a, id = el.dataset.id;
+  switch(a){
+    case "tab": go(el.dataset.tab); break;
+    case "start": {
+      const k = (document.querySelector('input[name=pool]:checked') || {}).value || "hard";
+      store.prefs.pool = k; save();
+      startSession(POOLS[k].ids(), "smart", POOLS[k].t); break; }
+    case "stop": S.done = true; S.cur = null; render(); break;
+    case "home": S = null; render(); break;
+    case "nextpool": { store.prefs.pool = el.dataset.pool; save(); S = null; startSession(POOLS[el.dataset.pool].ids(), "smart", POOLS[el.dataset.pool].t); break; }
+    case "reviewall": S.reviewAll = true; S.done = false; nextQ(); break;
+    case "ans": answer(+el.dataset.pos); break;
+    case "next": nextQ(); break;
+    case "zoom": { const z = $("#zoom"); z.querySelector("img").src = el.dataset.src; z.showModal(); break; }
+    case "tilefilter": F.status = el.dataset.st; $("#fstatus").value = F.status; paintTable(); break;
+    case "chk": {
+      e.stopPropagation();
+      const i = store.sel.indexOf(id);
+      if(el.checked && i < 0) store.sel.push(id); else if(!el.checked && i >= 0) store.sel.splice(i, 1);
+      save(); paintSel(); break; }
+    case "row":
+      if(e.target.closest("input")) break;
+      if(openRows.has(id)) openRows.delete(id); else openRows.add(id);
+      paintTable(); break;
+    case "selvis": filtered().forEach(q => { if(!store.sel.includes(q.id)) store.sel.push(q.id); }); save(); paintTable(); break;
+    case "selclear": store.sel = []; save(); paintTable(); break;
+    case "selstart":
+      openDlg(`<h3 style="margin-top:0">Oefen je selectie (${store.sel.length} vragen)</h3>
+        <div class="row" style="flex-direction:column;align-items:stretch">
+        <button class="btn primary" data-a="dlgstart" data-mode="smart">Slim oefenen – fouten blijven terugkomen</button>
+        <button class="btn" data-a="dlgstart" data-mode="once">Eén keer door de selectie, willekeurige volgorde</button>
+        <button class="btn" data-a="dlgclose">Annuleren</button></div>`); break;
+    case "dlgstart": $("#dlg").close(); tab = "oefen"; startSession(store.sel.filter(i => BY[i]), el.dataset.mode, "Mijn selectie"); break;
+    case "dlgclose": $("#dlg").close(); break;
+    case "one": tab = "oefen"; startSession([id], "once", "Losse vraag"); break;
+    case "resetq": delete store.stats[id]; save(); paintSummary(); paintTable(); break;
+    case "export": exportProgress(); break;
+    case "copyexp": {
+      const ta = $("#exptext"); ta.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(() => { el.textContent = "Gekopieerd"; }, () => { el.textContent = "Selecteer en kopieer zelf (Cmd/Ctrl+C)"; });
+      break; }
+    case "import":
+      openDlg(`<h3 style="margin-top:0">Voortgang importeren</h3>
+        <p class="muted small">Kies een eerder geëxporteerd bestand, of plak de gekopieerde tekst. Je huidige voortgang wordt vervangen.</p>
+        <label class="small" for="impfile">Bestand kiezen</label><br><input type="file" id="impfile" accept="application/json,.json,text/plain">
+        <p class="small" style="margin:14px 0 4px">Of plak de tekst:</p>
+        <textarea id="imptext" rows="5" style="width:100%;font:12px ui-monospace,Menlo,monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn primary" data-a="importtext">Importeer plaktekst</button><button class="btn" data-a="dlgclose">Annuleren</button></div>`); break;
+    case "importtext": importProgress($("#imptext").value); break;
+    case "resetall":
+      openDlg(`<h3 style="margin-top:0">Alle voortgang wissen?</h3><p>Dit verwijdert alle antwoorden en tellers. Dit kan niet ongedaan worden gemaakt (tenzij je een export hebt).</p>
+        <div class="row"><button class="btn danger" data-a="resetyes">Ja, alles wissen</button><button class="btn" data-a="dlgclose">Annuleren</button></div>`); break;
+    case "resetyes": store.stats = {}; store.sel = []; save(); S = null; $("#dlg").close(); go("oefen"); break;
+  }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if(t.id === "fstatus") { F.status = t.value; paintTable(); }
+  else if(t.id === "fniv") { F.niv = t.value; paintTable(); }
+  else if(t.id === "fth") { F.th = t.value; paintTable(); }
+  else if(t.id === "fimg") { F.img = t.checked; paintTable(); }
+  else if(t.id === "fsort") { F.sort = t.value; paintTable(); }
+  else if(t.id === "pshuffle") { store.prefs.shuffle = t.checked; save(); }
+  else if(t.id === "impfile" && t.files[0]){
+    const rd = new FileReader();
+    rd.onload = () => importProgress(rd.result);
+    rd.readAsText(t.files[0]);
+  }
+  else if(t.name === "pool"){ store.prefs.pool = t.value; save(); }
+  else if(t.name === "order"){ store.prefs.random = t.value === "random"; save(); }
+  else if(t.name === "repeats"){ store.prefs.repeats = t.value; save(); }
+});
+document.addEventListener("input", e => { if(e.target.id === "fq"){ F.q = e.target.value; paintTable(); } });
+document.addEventListener("keydown", e => {
+  if(e.metaKey || e.ctrlKey || e.altKey) return;
+  if(/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName) && document.activeElement.type !== "radio" && document.activeElement.type !== "checkbox") return;
+  if($("#dlg").open || $("#zoom").open) return;
+  if(tab !== "oefen" || !S || !S.cur) return;
+  const k = e.key;
+  if(S.cur.picked === null){
+    const n = "1234".indexOf(k), l = "abcd".indexOf(k.toLowerCase());
+    const pos = n >= 0 ? n : l;
+    if(pos >= 0 && pos < 4){ e.preventDefault(); answer(pos); }
+  } else if(k === "Enter" || k === " " || k === "ArrowRight"){
+    e.preventDefault(); nextQ();
+  }
+});
+$("#zoom").addEventListener("click", () => $("#zoom").close());
+$("#dlg").addEventListener("click", e => { if(e.target === $("#dlg")) $("#dlg").close(); });
+render();
+</script>
+<script>
+window.__DEPLOY__ = true;
+if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }); }
+</script>
+</body>
+</html>
